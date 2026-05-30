@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model HeroSection {
+  id          String   @id @default(cuid())
+  name        String   @default("Sandeep Chavhan")
+  title       String   @default("UI/UX Designer & Developer")
+  tagline     String   @default("Crafting digital experiences that matter")
+  description String   @default("I design and build modern, performant web experiences that bridge the gap between design and engineering.")
+  avatarUrl   String?
+  resumeUrl   String?
+  githubUrl   String?  @default("https://github.com/sandeepchavhan")
+  linkedinUrl String?  @default("https://linkedin.com/in/sandeepchavhan")
+  twitterUrl  String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String
+  content     String   @db.Text
+  coverImage  String?
+  tags        String[]
+  liveUrl     String?
+  githubUrl   String?
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BlogPost {
+  id         String   @id @default(cuid())
+  title      String
+  slug       String   @unique
+  excerpt    String
+  content    String   @db.Text
+  coverImage String?
+  tags       String[]
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  name     String
+  icon     String?
+  category String @default("Design")
+  level    Int    @default(80)
+  order    Int    @default(0)
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
