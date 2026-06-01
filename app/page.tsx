@@ -1,65 +1,92 @@
-import Image from "next/image";
+import Navbar from "@/components/layout/Navbar";
+import Hero from "@/components/sections/Hero";
+import Skills from "@/components/sections/Skills";
+import Projects from "@/components/sections/Projects";
+import Footer from "@/components/layout/Footer";
+import SmoothCursor from "@/components/animations/SmoothCursor";
+import { prisma } from "@/lib/prisma";
 
-export default function Home() {
+export default async function HomePage() {
+  // Query data on the server directly from SQLite database
+  const config = await prisma.siteConfig.findUnique({ where: { id: "site-config" } });
+  const hero = await prisma.heroSection.findFirst();
+  const skills = await prisma.skill.findMany({ orderBy: { order: "asc" } });
+
+  // Instant render: Create custom theme variables dynamically using server parameters
+  const accent = config?.accentColor ?? "#000000";
+  const theme = config?.theme ?? "beige";
+
+  // Decide background and text colors based on theme
+  let bg = "#f1f1ee";
+  let bgSecondary = "#e2e2de";
+  let text = "#000000";
+  let textSecondary = "rgba(0, 0, 0, 0.65)";
+  let border = "rgba(0, 0, 0, 0.12)";
+
+  if (theme === "dark") {
+    bg = "#121212";
+    bgSecondary = "#1e1e1e";
+    text = "#ffffff";
+    textSecondary = "rgba(255, 255, 255, 0.65)";
+    border = "rgba(255, 255, 255, 0.12)";
+  } else if (theme === "glassmorphism") {
+    bg = "#f3f3f0";
+    bgSecondary = "rgba(255, 255, 255, 0.4)";
+    text = "#1a1a19";
+    textSecondary = "rgba(26, 26, 25, 0.7)";
+    border = "rgba(0, 0, 0, 0.08)";
+  } else if (theme === "monochrome") {
+    bg = "#ffffff";
+    bgSecondary = "#f5f5f5";
+    text = "#000000";
+    textSecondary = "#666666";
+    border = "#e5e5e5";
+  }
+
+  // Fallbacks for standard layout toggles
+  const isHeroEnabled = config ? config.heroEnabled : true;
+  const isProjectsEnabled = config ? config.projectsEnabled : true;
+  const isSkillsEnabled = config ? config.skillsEnabled : true;
+
+  // Serialize the date and properties to plain object safely for next.js prop boundary passing
+  const serializedConfig = config ? {
+    ...config,
+    updatedAt: config.updatedAt.toISOString(),
+  } : null;
+
+  const serializedHero = hero ? {
+    ...hero,
+    updatedAt: hero.updatedAt.toISOString(),
+  } : null;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <style>{`
+        :root {
+          --color-bg: ${bg} !important;
+          --color-bg-secondary: ${bgSecondary} !important;
+          --color-text-primary: ${text} !important;
+          --color-text-secondary: ${textSecondary} !important;
+          --color-border: ${border} !important;
+          --color-accent: ${accent} !important;
+          --font-sans: ${config?.fontSans ? `'${config.fontSans}', system-ui, sans-serif` : '"Inter", system-ui, sans-serif'} !important;
+          --font-display: ${config?.fontDisplay ? `'${config.fontDisplay}', system-ui, sans-serif` : '"Manrope", system-ui, sans-serif'} !important;
+        }
+        body {
+          background-color: var(--color-bg) !important;
+          color: var(--color-text-primary) !important;
+          font-family: var(--font-sans) !important;
+          transition: background-color 0.5s cubic-bezier(0.25, 1, 0.5, 1), color 0.5s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.5s cubic-bezier(0.25, 1, 0.5, 1) !important;
+        }
+      `}</style>
+      <SmoothCursor />
+      <Navbar initialHero={serializedHero} initialConfig={serializedConfig} />
+      <main style={{ minHeight: "100vh" }}>
+        {isHeroEnabled && <Hero initialHero={serializedHero} />}
+        {isSkillsEnabled && <Skills initialSkills={skills} />}
+        {isProjectsEnabled && <Projects />}
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

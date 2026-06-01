@@ -17,9 +17,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  experimental: {
-    optimizeCss: true,
-  },
+  serverExternalPackages: ["@prisma/client"],
+  experimental: {},
 };
 
 export default nextConfig;

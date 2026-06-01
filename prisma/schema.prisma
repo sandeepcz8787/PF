@@ -6,23 +6,80 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "sqlite"
 }
 
 model HeroSection {
-  id          String   @id @default(cuid())
-  name        String   @default("Sandeep Chavhan")
-  title       String   @default("UI/UX Designer & Developer")
-  tagline     String   @default("Crafting digital experiences that matter")
-  description String   @default("I design and build modern, performant web experiences that bridge the gap between design and engineering.")
-  avatarUrl   String?
-  resumeUrl   String?
-  githubUrl   String?  @default("https://github.com/sandeepchavhan")
-  linkedinUrl String?  @default("https://linkedin.com/in/sandeepchavhan")
-  twitterUrl  String?
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String   @default("Sandeep Chavhan")
+  title           String   @default("UI/UX Designer & Developer")
+  tagline         String   @default("Crafting digital experiences that matter")
+  description     String   @default("I design and build modern, performant web experiences that bridge the gap between design and engineering.")
+  avatarUrl       String?
+  portraitUrl     String?  @default("/sandeep_avatar.png")
+  resumeUrl       String?
+  githubUrl       String?  @default("https://github.com/sandeepchavhan")
+  linkedinUrl     String?  @default("https://linkedin.com/in/sandeepchavhan")
+  twitterUrl      String?
+  updatedAt       DateTime @updatedAt
+  
+  aboutDayJob     String?  @default("Currently, I am a Staff Product Designer at Figma. Before that, I co-founded Octoshop, designed at Meta, Xbox, and Wish, and freelanced for startups, VC firms, and agencies. I hold an HBSc in Neuroscience, Computer Science, and Statistics, along with an MI from the University of Toronto.")
+  aboutOutOfOffice String? @default("When I'm not building things, I love traveling, playing video games, baking, cooking, painting, and capturing moments through photography. I'm a natural puzzler with a passion for trivia and crosswords—maybe even to a concerning degree! If I've piqued your interest, feel free to reach out!")
+  
+  aboutTitle      String?  @default("Hello,")
+  aboutBio        String?  @default("I'm a product designer who thrives on all things ambiguous and gnarly. With a strong focus on craft, storytelling, and high exploration output, I enjoy diving into the details, solving problems thoughtfully, and bringing order to chaos.")
+  
+  superpower1Title String? @default("Structure in ambiguity")
+  superpower1Desc  String? @default("I have a knack for adding clarity and structure to ambiguous problems and environments. I love making complex situations easier for others to navigate and understand.")
+  
+  superpower2Title String? @default("Storytelling")
+  superpower2Desc  String? @default("I love taking complicated concepts and crafting easy to understand narratives through animations and visuals on slide decks.")
+  
+  superpower3Title String? @default("Design speed")
+  superpower3Desc  String? @default("I have optimized my workflows and tools to focus on generating ideas and exploring a larger volume of options in a shorter amount of time, allowing me to explore solutions thoroughly and deeply.")
+  
+  superpower4Title String? @default("Design 🤝 development")
+  superpower4Desc  String? @default("As a trained engineer, I understand software systems and limitations. I can also get in the trenches with my devs. This means anything from fixing small bugs in production to code reviews in Github.")
+
+  exp1Years       String?  @default("2023–Now")
+  exp1Company     String?  @default("Figma")
+  exp1Role        String?  @default("Product designer")
+  exp1Desc        String?  @default("Product designer on AI.")
+
+  exp2Years       String?  @default("2016–2023")
+  exp2Company     String?  @default("Freelance")
+  exp2Role        String?  @default("Product designer")
+  exp2Desc        String?  @default("Led the design and implementation of interfaces, 0-1 design systems, landing pages and promotional material for various YC companies such as Brightdrop, Rally.video, Webapp.io, Datafold and VC firms such as Saltwater.")
+
+  exp3Years       String?  @default("2020–2021")
+  exp3Company     String?  @default("Instok")
+  exp3Role        String?  @default("Co-founder & Head of design")
+  exp3Desc        String?  @default("Designed full branding and UX of a web extension to help users compare prices, get cashback from purchases, and set up alerts for out-of-stock items. Established and coded a Design System that saved engineering 30 hrs/month/dev. Acquired by Ibotta 2021. $300k ARR, 150k + downloads on Google Chrome, multi-million dollar acquisition")
+
+  exp4Years       String?  @default("2020–2021")
+  exp4Company     String?  @default("Not Dev")
+  exp4Role        String?  @default("Product designer")
+  exp4Desc        String?  @default("Designed and built custom interface templates, visual assets, and high-fidelity interaction prototypes.")
+
+  edu1Years       String?  @default("2018–2020")
+  edu1School      String?  @default("University of Toronto")
+  edu1Degree      String?  @default("Master of Information (MI) in User Experience Design")
+  edu1Desc        String?  @default("Specialized in Human-Computer Interaction, cognitive design, and systems usability.")
+
+  edu2Years       String?  @default("2014–2018")
+  edu2School      String?  @default("University of Toronto")
+  edu2Degree      String?  @default("Honours Bachelor of Science (HBSc) in Neuroscience & Computer Science")
+  edu2Desc        String?  @default("Conducted cognitive research at the intersection of biological neurological systems, computational systems, and statistical interface modeling.")
+
+  edu3Years       String?  @default("")
+  edu3School      String?  @default("")
+  edu3Degree      String?  @default("")
+  edu3Desc        String?  @default("")
+
+  edu4Years       String?  @default("")
+  edu4School      String?  @default("")
+  edu4Degree      String?  @default("")
+  edu4Desc        String?  @default("")
 }
 
 model Project {
@@ -30,9 +87,11 @@ model Project {
   title       String
   slug        String   @unique
   description String
-  content     String   @db.Text
+  content     String
   coverImage  String?
-  tags        String[]
+  gifUrl      String?
+  videoUrl    String?
+  tags        String
   liveUrl     String?
   githubUrl   String?
   featured    Boolean  @default(false)
@@ -42,14 +101,31 @@ model Project {
   updatedAt   DateTime @updatedAt
 }
 
+model SiteConfig {
+  id              String   @id @default("site-config")
+  theme           String   @default("beige") // beige, dark, glassmorphism, monochrome
+  accentColor     String   @default("#000000")
+  fontSans        String   @default("Inter")
+  fontDisplay     String   @default("Manrope")
+  heroEnabled     Boolean  @default(true)
+  projectsEnabled Boolean  @default(true)
+  aboutEnabled    Boolean  @default(true)
+  skillsEnabled   Boolean  @default(true)
+  contactEnabled  Boolean  @default(true)
+  cardStyle       String   @default("borderless") // borderless, glassmorphic, dynamic-3d, compact
+  animationSpeed  String   @default("medium") // slow, medium, fast
+  logoUrl         String?  @default("/logo.png")
+  updatedAt       DateTime @updatedAt
+}
+
 model BlogPost {
   id         String   @id @default(cuid())
   title      String
   slug       String   @unique
   excerpt    String
-  content    String   @db.Text
+  content    String
   coverImage String?
-  tags       String[]
+  tags       String
   published  Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
