@@ -174,6 +174,8 @@ export default function Hero({ initialHero }: HeroProps) {
                   </div>
                 </motion.div>
 
+                {/* Previously at hidden as per user request */}
+                {/* 
                 <motion.div 
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -201,6 +203,7 @@ export default function Hero({ initialHero }: HeroProps) {
                     Meta, Xbox & Instok
                   </div>
                 </motion.div>
+                */}
               </div>
             </div>
           </div>
@@ -228,7 +231,8 @@ export default function Hero({ initialHero }: HeroProps) {
               display: "flex", 
               flexDirection: "column", 
               alignItems: "flex-start", 
-              gap: "2rem" 
+              gap: "2rem",
+              alignSelf: "end"
             }}
             className="hero-right-panel"
           >
