@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "postinstall": "node db-setup.js && prisma generate",
+    "dev": "node db-setup.js && next dev",
+    "build": "node db-setup.js && prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "db:generate": "prisma generate",
-    "db:push": "prisma db push",
+    "db:generate": "node db-setup.js && prisma generate",
+    "db:push": "node db-setup.js && prisma db push",
     "db:seed": "ts-node --project tsconfig.seed.json prisma/seed.ts",
     "db:studio": "prisma studio"
   },
@@ -66,6 +67,7 @@
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vercel": "^54.7.1"
   }
 }
